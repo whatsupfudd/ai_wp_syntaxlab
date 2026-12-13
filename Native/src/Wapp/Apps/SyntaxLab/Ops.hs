@@ -11,7 +11,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import SyntaxLab.Integration.ServiceClient (postValue)
 
 type NativeLibFunction = P.Pool -> (A.Value,Maybe Text) -> IO (Either String Lbs.ByteString)
-data Action = Dashboard | CreateCorpus | SaveCase | Publish | StartRun | ReadRun | Cancel | Events | CaseHistory | Analyse | MonitorRun
+data Action = Dashboard | CreateCorpus | SaveCase | Publish | StartRun | ReadRun | Cancel | Events | CaseHistory | Analyse | MonitorRun | EarleyProbe | EarleyHistory
 pathFor :: Action -> String
 pathFor Dashboard = "/v1/dashboard"
 pathFor CreateCorpus = "/v1/corpora"
@@ -24,6 +24,8 @@ pathFor Events = "/v1/events"
 pathFor CaseHistory = "/v1/case-history"
 pathFor Analyse = "/v1/analyse"
 pathFor MonitorRun = "/v1/run-monitor"
+pathFor EarleyProbe = "/v1/earley-probe"
+pathFor EarleyHistory = "/v1/earley-history"
 -- One HTTP manager per loaded Native module. No application state or DB access.
 {-# NOINLINE manager #-}
 manager :: Manager

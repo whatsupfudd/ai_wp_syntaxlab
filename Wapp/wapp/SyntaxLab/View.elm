@@ -1,10 +1,11 @@
-module SyntaxLab.View exposing (Screen, welcome, problem, dashboard, receipt, started, cancelledP, runView, caseHistory, events, workbench, analysed, monitorView, monitorProblem)
+module SyntaxLab.View exposing (Screen, welcome, problem, dashboard, receipt, started, cancelledP, runView, caseHistory, events, workbench, analysed, monitorView, monitorProblem, earley, earleyResult, earleyHistory)
 
 import Html.String as H exposing (Html)
 import Html.String.Attributes as A
 import Html.Htmx as Mx
 import Json.Decode as D
 import SyntaxLab.Workbench as Wb
+import SyntaxLab.Earley as Er
 
 
 type alias Screen msg = Html msg
@@ -32,7 +33,7 @@ browse uid caseOffset runOffset label = control "slDashboard" label [ ("corpusId
 
 
 frame : List (Html msg) -> Screen msg
-frame children = H.div [ A.id "sl-workspace" ] [ H.node "header" [ A.class "sl-head" ] [ H.h1 [] [ H.text "SyntaxLab" ], H.p [] [ H.text "Linguistic research · assessment · qualification" ], browse 1 0 0 "Research overview", control "slWorkbench" "Linguistic Workbench" [] ], H.node "main" [] children ]
+frame children = H.div [ A.id "sl-workspace" ] [ H.node "header" [ A.class "sl-head" ] [ H.h1 [] [ H.text "SyntaxLab" ], H.p [] [ H.text "Linguistic research · assessment · qualification" ], browse 1 0 0 "Research overview", control "slWorkbench" "Linguistic Workbench" [], control "slEarley" "Earley laboratory" [] ], H.node "main" [] children ]
 
 
 welcome : Screen msg
@@ -45,6 +46,18 @@ workbench = frame Wb.initial
 
 analysed : D.Value -> Result D.Error (Screen msg)
 analysed raw = Wb.analysed raw |> Result.map frame
+
+
+earley : Screen msg
+earley = frame Er.initial
+
+
+earleyResult : D.Value -> Result D.Error (Screen msg)
+earleyResult raw = Er.result raw |> Result.map frame
+
+
+earleyHistory : D.Value -> Result D.Error (Screen msg)
+earleyHistory raw = Er.history raw |> Result.map frame
 
 
 problem : String -> Screen msg

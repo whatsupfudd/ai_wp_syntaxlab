@@ -1,0 +1,14 @@
+# Merge these entries into the deployed Wapp's existing functions sequence.
+functions:
+- id: slEarley
+  action:
+    Function:
+      DynRoutes: slEarley
+- id: slEarleyProbe
+  action:
+    Function:
+      DynRoutes: slEarleyProbe
+- id: slEarleyHistory
+  action:
+    Function:
+      DynRoutes: slEarleyHistory

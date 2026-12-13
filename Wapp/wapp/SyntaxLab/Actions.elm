@@ -63,6 +63,9 @@ registrations =
     , registration "slCaseHistory" "caseHistory" [ IntField "caseId", IntField "offset" ] V.caseHistory
     , registration "slEvents" "events" [ IntField "runId", IntField "after" ] V.events
     , ( "slWorkbench", \_ _ -> R.Forward [ V.workbench ], [] )
+    , ( "slEarley", \_ _ -> R.Forward [ V.earley ], [] )
+    , registration "slEarleyProbe" "earleyProbe" [ TextField "fixture", TextField "input", IntField "stepLimit" ] V.earleyResult
+    , registration "slEarleyHistory" "earleyHistory" [ TextField "scope" ] V.earleyHistory
     , registration "slAnalyse" "analyse" [ TextField "text", TextField "profile", TextField "configuration" ] V.analysed
     , ( "slPollRun", invokePoll, [ ( "reply", replyWith V.monitorProblem V.monitorView ) ] )
     ]
