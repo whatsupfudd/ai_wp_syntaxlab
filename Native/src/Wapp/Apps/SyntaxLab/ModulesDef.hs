@@ -5,7 +5,7 @@ import qualified Native.Registry as Rg
 import qualified Native.ABI as ABI
 import Wapp.Apps.SyntaxLab.Ops
 exports :: [(Text,[(Text,NativeLibFunction)])]
-exports = [("syntaxlab.app",[("dashboard",operation Dashboard),("createCorpus",operation CreateCorpus),("saveCase",operation SaveCase),("publish",operation Publish),("startRun",operation StartRun),("readRun",operation ReadRun),("cancel",operation Cancel),("events",operation Events),("caseHistory",operation CaseHistory)])]
+exports = [("syntaxlab.app",[("dashboard",operation Dashboard),("createCorpus",operation CreateCorpus),("saveCase",operation SaveCase),("publish",operation Publish),("startRun",operation StartRun),("readRun",operation ReadRun),("cancel",operation Cancel),("events",operation Events),("caseHistory",operation CaseHistory),("analyse",operation Analyse),("monitorRun",operation MonitorRun)])]
 ew_plugin_init :: IO ()
 ew_plugin_init = do
   _ <- Rg.registerExportsWithABI ABI.nativeABI exports

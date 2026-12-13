@@ -33,13 +33,17 @@ invoke action fields _ raw =
 
 
 reply : (D.Value -> Result D.Error (V.Screen msg)) -> R.CompContinuation msg
-reply decode _ raw =
+reply decode = replyWith V.problem decode
+
+
+replyWith : (String -> V.Screen msg) -> (D.Value -> Result D.Error (V.Screen msg)) -> R.CompContinuation msg
+replyWith problem decode _ raw =
     case D.decodeValue (R.resultParser (D.field "ok" D.bool)) raw of
         Ok True ->
             case D.decodeValue (R.resultParser (D.field "data" D.value)) raw |> Result.andThen decode of
                 Ok screen -> R.Forward [ screen ]
-                Err err -> R.Forward [ V.problem (D.errorToString err) ]
-        _ -> R.Forward [ V.problem (D.decodeValue (R.resultParser (D.field "code" D.string)) raw |> Result.withDefault "Service unavailable") ]
+                Err err -> R.Forward [ problem (D.errorToString err) ]
+        _ -> R.Forward [ problem (D.decodeValue (R.resultParser (D.field "code" D.string)) raw |> Result.withDefault "Service unavailable") ]
 
 
 registration : String -> String -> List Field -> (D.Value -> Result D.Error (V.Screen msg)) -> ( String, R.DynInvokeFct msg, List ( String, R.CompContinuation msg ) )
@@ -58,4 +62,14 @@ registrations =
     , registration "slCancel" "cancel" [ IntField "runId" ] V.cancelledP
     , registration "slCaseHistory" "caseHistory" [ IntField "caseId", IntField "offset" ] V.caseHistory
     , registration "slEvents" "events" [ IntField "runId", IntField "after" ] V.events
+    , ( "slWorkbench", \_ _ -> R.Forward [ V.workbench ], [] )
+    , registration "slAnalyse" "analyse" [ TextField "text", TextField "profile", TextField "configuration" ] V.analysed
+    , ( "slPollRun", invokePoll, [ ( "reply", replyWith V.monitorProblem V.monitorView ) ] )
     ]
+
+
+invokePoll : R.DynInvokeFct msg
+invokePoll _ raw =
+    case D.decodeValue (R.formParamsP (paramsDecoder [ IntField "runId", IntField "offset" ])) raw of
+        Err _ -> R.Forward [ V.monitorProblem "Invalid monitoring parameters" ]
+        Ok params -> R.ExecNative { package = "syntaxlab.app", action = "monitorRun", rcpt = "reply", params = params }

@@ -1,9 +1,10 @@
-module SyntaxLab.View exposing (Screen, welcome, problem, dashboard, receipt, started, cancelledP, runView, caseHistory, events)
+module SyntaxLab.View exposing (Screen, welcome, problem, dashboard, receipt, started, cancelledP, runView, caseHistory, events, workbench, analysed, monitorView, monitorProblem)
 
 import Html.String as H exposing (Html)
 import Html.String.Attributes as A
 import Html.Htmx as Mx
 import Json.Decode as D
+import SyntaxLab.Workbench as Wb
 
 
 type alias Screen msg = Html msg
@@ -11,7 +12,7 @@ type alias Screen msg = Html msg
 
 form : String -> List (Html msg) -> Html msg
 form route children =
-    H.form (Mx.invokeWithSwap "#sl-workspace" route [] [ A.attribute "method" "post", A.attribute "hx-swap" "outerHTML", A.class "sl-form" ]) children
+    H.form (Mx.invokeWithSwap "#sl-response" route [] [ A.attribute "method" "post", A.class "sl-form" ]) children
 
 
 hidden : String -> String -> Html msg
@@ -31,11 +32,19 @@ browse uid caseOffset runOffset label = control "slDashboard" label [ ("corpusId
 
 
 frame : List (Html msg) -> Screen msg
-frame children = H.div [ A.id "sl-workspace" ] [ H.node "header" [ A.class "sl-head" ] [ H.h1 [] [ H.text "SyntaxLab" ], H.p [] [ H.text "Linguistic research · assessment · qualification" ], browse 1 0 0 "Research overview" ], H.node "main" [] children ]
+frame children = H.div [ A.id "sl-workspace" ] [ H.node "header" [ A.class "sl-head" ] [ H.h1 [] [ H.text "SyntaxLab" ], H.p [] [ H.text "Linguistic research · assessment · qualification" ], browse 1 0 0 "Research overview", control "slWorkbench" "Linguistic Workbench" [] ], H.node "main" [] children ]
 
 
 welcome : Screen msg
 welcome = frame [ H.h2 [] [ H.text "Research workbench" ], H.p [] [ H.text "Open the persistent catalogue to curate cases and launch bootstrap assessments." ], browse 1 0 0 "Open catalogue" ]
+
+
+workbench : Screen msg
+workbench = frame Wb.initial
+
+
+analysed : D.Value -> Result D.Error (Screen msg)
+analysed raw = Wb.analysed raw |> Result.map frame
 
 
 problem : String -> Screen msg
@@ -168,13 +177,38 @@ renderRun r offset results =
     let
         active = r.queued+r.running > 0
         args = [("runId",String.fromInt r.uid),("offset",String.fromInt offset)]
-        poll = H.form (Mx.invokeWithSwap "#sl-workspace" "slReadRun" [] [A.attribute "method" "post",A.attribute "hx-swap" "outerHTML",A.class "sl-poll"]) (List.map (\(k,v) -> hidden k v) args)
         item c = H.node "article" [A.class "sl-row"] [H.h3 [] [H.text (c.code ++ " · " ++ c.state)],H.p [A.dir "auto"] [H.text c.text],H.p [] [H.text ("Expected " ++ String.fromInt c.expected ++ " · observed " ++ (Maybe.map String.fromInt c.observed |> Maybe.withDefault "—") ++ (case c.passed of
             Just True -> " · matched"
             Just False -> " · mismatch"
             Nothing -> "") )],H.p [] [H.text (Maybe.withDefault "" c.detail)]]
     in
-    frame [panel ("Run " ++ String.fromInt r.uid ++ " · " ++ r.status) ([H.p [] [H.text ("Total " ++ String.fromInt r.total ++ " · completed " ++ String.fromInt r.completed ++ " · failed " ++ String.fromInt r.failed ++ " · cancelled " ++ String.fromInt r.cancelled)],H.node "progress" [A.attribute "max" (String.fromInt r.total),A.value (String.fromInt (r.completed+r.failed+r.cancelled))] [],H.p [] [H.text ("Matched " ++ String.fromInt r.passed ++ " · mismatched " ++ String.fromInt r.mismatched)],control "slReadRun" "Refresh" args,control "slEvents" "Event history" [("runId",String.fromInt r.uid),("after","0")]] ++ (if active then [poll,control "slCancel" "Cancel outstanding jobs" [("runId",String.fromInt r.uid)]] else [])),panel "Case results" (List.map item results ++ [control "slReadRun" "Previous results" [("runId",String.fromInt r.uid),("offset",String.fromInt (max 0 (offset-20)))]] ++ (if offset+20<r.total then [control "slReadRun" "More results" [("runId",String.fromInt r.uid),("offset",String.fromInt (offset+20))]] else []))]
+    frame [panel ("Run " ++ String.fromInt r.uid ++ " · " ++ r.status) ([H.div [A.id (monitorId r.uid)] [monitorBody r],control "slReadRun" "Refresh results" args,control "slEvents" "Event history" [("runId",String.fromInt r.uid),("after","0")]] ++ (if active then [control "slCancel" "Cancel outstanding jobs" [("runId",String.fromInt r.uid)]] else [])),panel "Case results" (List.map item results ++ [control "slReadRun" "Previous results" [("runId",String.fromInt r.uid),("offset",String.fromInt (max 0 (offset-20)))]] ++ (if offset+20<r.total then [control "slReadRun" "More results" [("runId",String.fromInt r.uid),("offset",String.fromInt (offset+20))]] else []))]
+
+
+-- Monitor replies are children of the host-generated target wrapper. They
+-- must NOT return a second element carrying that target's ID.
+monitorId : Int -> String
+monitorId uid = "sl-run-monitor-" ++ String.fromInt uid
+
+
+monitorBody : Run -> Html msg
+monitorBody r =
+    H.div [ A.class "sl-monitor" ]
+        ([ H.p [] [ H.text (r.status ++ " · Total " ++ String.fromInt r.total ++ " · completed " ++ String.fromInt r.completed ++ " · failed " ++ String.fromInt r.failed ++ " · cancelled " ++ String.fromInt r.cancelled) ]
+         , H.node "progress" [ A.attribute "max" (String.fromInt r.total), A.value (String.fromInt (r.completed+r.failed+r.cancelled)) ] []
+         , H.p [] [ H.text ("Matched " ++ String.fromInt r.passed ++ " · mismatched " ++ String.fromInt r.mismatched) ]
+         ] ++ (if r.queued+r.running > 0 then
+            [ H.form (Mx.invokeTriggeredSwap (Just ("#" ++ monitorId r.uid)) "slPollRun" "load delay:2500ms" [ Mx.OuterHTML ] [] [ A.attribute "method" "post" ])
+                [ hidden "runId" (String.fromInt r.uid), hidden "offset" "0" ] ]
+           else [ H.p [] [ H.text "Run settled. Refresh results to inspect the final case observations." ] ]))
+
+
+monitorView : D.Value -> Result D.Error (Screen msg)
+monitorView raw = D.decodeValue (f "run" runDecoder) raw |> Result.map monitorBody
+
+
+monitorProblem : String -> Screen msg
+monitorProblem msg = H.p [ A.attribute "role" "alert" ] [ H.text ("Monitoring interrupted: " ++ msg ++ ". Use Refresh results to resume.") ]
 
 
 type alias History = { revision : Int, profile : String, text : String, source : String, expectedCount : Int, status : String, provenance : String, capability : String }

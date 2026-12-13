@@ -1,0 +1,16 @@
+# Merge these entries into the existing deployed Wapp definition's functions list.
+# This is NOT a replacement Wapp definition. Preserve the installed UUID, paths,
+# database configuration and all existing functions.
+functions:
+- id: slWorkbench
+  action:
+    Function:
+      DynRoutes: slWorkbench
+- id: slAnalyse
+  action:
+    Function:
+      DynRoutes: slAnalyse
+- id: slPollRun
+  action:
+    Function:
+      DynRoutes: slPollRun

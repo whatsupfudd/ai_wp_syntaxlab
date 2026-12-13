@@ -45,7 +45,7 @@ default rtOpts (children, scripts, appDef) =
 authGate : Html msg
 authGate =
     div [ id "wapp-auth-gate", class "wapp-auth-gate" ]
-        [ h2 [] [ text "Welcome to AiSrvAdmin" ]
+        [ h2 [] [ text "Welcome to SyntaxLab" ]
         , p [] [ text "Sign in to open the EasyWordy workspace." ]
         , button [ type_ "button", attribute "data-ew-auth-open" "signin" ] [ text "Sign in" ]
         , button [ type_ "button", attribute "data-ew-auth-open" "signup" ] [ text "Create account" ]

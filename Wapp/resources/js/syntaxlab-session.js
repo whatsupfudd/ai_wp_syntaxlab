@@ -1,4 +1,5 @@
-/* EasyWordy transport binding only. No browser HTTP or NLP/data processing. */
+/* RETIRED: EasyWordy easyWordy_v2.js owns the transport. Do not load this script. */
+/*
 (function () {
   const root = document.getElementById('wsConnector');
   const status = document.getElementById('sl-transport');
@@ -27,3 +28,4 @@
     if (connected && pending === 0 && poll) poll.requestSubmit();
   }, 2500);
 }());
+*/

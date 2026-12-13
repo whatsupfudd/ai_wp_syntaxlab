@@ -3,7 +3,8 @@ module BuildPage exposing (main)
 import AppDef exposing (AppDef, defaultApp)
 import Dict as D
 import Html.StaticRender exposing (FunctionDef(..), run)
-import Html.String exposing (Html)
+import Html.String as H exposing (Html)
+import Html.String.Attributes as A
 import Options exposing (RenderOptions)
 import RootLayout as Root
 import SyntaxLab.MainFrame as Frame
@@ -20,7 +21,7 @@ appDefinition options =
 
 syntaxlabPage : RenderOptions -> Html msg
 syntaxlabPage options =
-    Root.default options (Frame.default options ([ V.welcome ], [], appDefinition options))
+    Root.default options (Frame.default options ([ H.div [ A.id "sl-response" ] [ V.welcome ] ], [], appDefinition options))
 
 
 main =
