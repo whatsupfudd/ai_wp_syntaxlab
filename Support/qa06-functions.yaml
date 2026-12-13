@@ -1,0 +1,18 @@
+# Merge into the deployed Wapp functions sequence.
+functions:
+- id: slForest
+  action:
+    Function:
+      DynRoutes: slForest
+- id: slForestCapture
+  action:
+    Function:
+      DynRoutes: slForestCapture
+- id: slForestRead
+  action:
+    Function:
+      DynRoutes: slForestRead
+- id: slForestHistory
+  action:
+    Function:
+      DynRoutes: slForestHistory

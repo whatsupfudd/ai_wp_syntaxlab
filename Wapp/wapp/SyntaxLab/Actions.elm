@@ -66,6 +66,10 @@ registrations =
     , ( "slEarley", \_ _ -> R.Forward [ V.earley ], [] )
     , registration "slEarleyProbe" "earleyProbe" [ TextField "fixture", TextField "input", IntField "stepLimit" ] V.earleyResult
     , registration "slEarleyHistory" "earleyHistory" [ TextField "scope" ] V.earleyHistory
+    , ( "slForest", \_ _ -> R.Forward [ V.forest ], [] )
+    , registration "slForestCapture" "forestCapture" [ TextField "mode", TextField "input", IntField "countLimit" ] V.forestResult
+    , registration "slForestRead" "forestRead" [ IntField "snapshotId", IntField "offset", IntField "nodeId", IntField "altOffset", IntField "sample" ] V.forestResult
+    , registration "slForestHistory" "forestHistory" [ TextField "scope" ] V.forestHistory
     , registration "slAnalyse" "analyse" [ TextField "text", TextField "profile", TextField "configuration" ] V.analysed
     , ( "slPollRun", invokePoll, [ ( "reply", replyWith V.monitorProblem V.monitorView ) ] )
     ]
